@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAS Bahasa Indonesia Kelas V - Aplikasi Kuis Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#38bdf8',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                        },
+                        pastel: {
+                            yellow: '#fef08a',
+                            green: '#bbf7d0',
+                            purple: '#e9d5ff',
+                            pink: '#fbcfe8',
+                            orange: '#fed7aa',
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f4f6fa;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-brand-400 selection:text-white">
+
+    <!-- TOP HEADER / NAVBAR -->
+    <header class="bg-white border-b-4 border-brand-500 shadow-sm sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-500 text-white p-2.5 rounded-2xl shadow-md">
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">SUMATIF AKHIR SEMESTER (SAS)</h1>
+                    <p class="text-xs sm:text-sm font-semibold text-brand-600">Bahasa Indonesia • Kelas V (Lima) • TA 2023/2024</p>
+                </div>
+            </div>
+
+            <!-- TIMER & CONTROL -->
+            <div class="flex items-center gap-4 bg-slate-100 px-4 py-2 rounded-2xl border border-slate-200 shadow-inner">
+                <div class="flex items-center gap-2">
+                    <i class="fa-regular fa-clock text-amber-500 text-lg animate-pulse"></i>
+                    <span id="timer-display" class="font-mono text-xl font-bold text-slate-700">90:00</span>
+                </div>
+                <div class="flex items-center gap-1 border-l pl-3 border-slate-300">
+                    <button id="btn-pause" onclick="toggleTimer()" title="Pause/Resume" class="p-1.5 text-slate-600 hover:text-brand-600 rounded-lg transition">
+                        <i class="fa-solid fa-pause"></i>
+                    </button>
+                    <button onclick="resetTimer()" title="Reset Timer" class="p-1.5 text-slate-600 hover:text-rose-600 rounded-lg transition">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- IDENTITAS SISWA SECTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 w-full no-print">
+        <div class="bg-gradient-to-r from-cyan-500 to-brand-600 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 opacity-15 pointer-events-none">
+                <i class="fa-solid fa-book-open text-9xl"></i>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-id-card"></i> Identitas Peserta Ujian
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 text-cyan-100">Nama Siswa</label>
+                    <input type="text" id="student-name" placeholder="Masukkan Nama Lengkap..." class="w-full px-4 py-2.5 rounded-xl text-slate-800 bg-white shadow-inner focus:outline-none focus:ring-4 focus:ring-cyan-300 font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 text-cyan-100">No. Absen</label>
+                    <input type="number" id="student-no" placeholder="Contoh: 12" class="w-full px-4 py-2.5 rounded-xl text-slate-800 bg-white shadow-inner focus:outline-none focus:ring-4 focus:ring-cyan-300 font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-1 text-cyan-100">Tanggal Ujian</label>
+                    <input type="date" id="student-date" class="w-full px-4 py-2.5 rounded-xl text-slate-800 bg-white shadow-inner focus:outline-none focus:ring-4 focus:ring-cyan-300 font-semibold">
+                </div>
+            </div>
+            <p class="mt-3 text-xs text-cyan-50 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2 border border-white/20">
+                <b>Petunjuk:</b> Pilih satu jawaban (A, B, C, atau D) pada soal Pilihan Ganda dan ketik jawaban pada soal Uraian. Kunci jawaban dan pembahasan hanya akan muncul setelah ujian selesai.
+            </p>
+        </div>
+    </section>
+
+    <!-- MAIN APP CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6 flex-grow w-full no-print">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+            <!-- SIDEBAR NAVIGATION NAV GRID -->
+            <div class="lg:col-span-1 order-2 lg:order-1">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 sticky top-24">
+                    <h3 class="font-bold text-slate-700 mb-3 flex items-center justify-between">
+                        <span><i class="fa-solid fa-grip text-brand-500 mr-2"></i>Navigasi Soal</span>
+                        <span id="answered-count" class="text-xs bg-brand-100 text-brand-600 px-2.5 py-1 rounded-full font-bold">0 / 25</span>
+                    </h3>
+
+                    <!-- Section Tabs -->
+                    <div class="flex gap-2 mb-4">
+                        <button onclick="switchTab('pg')" id="tab-pg" class="flex-1 py-1.5 text-xs font-bold rounded-xl transition bg-brand-500 text-white shadow-sm">
+                            PG (1-20)
+                        </button>
+                        <button onclick="switchTab('uraian')" id="tab-uraian" class="flex-1 py-1.5 text-xs font-bold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            Uraian (21-25)
+                        </button>
+                    </div>
+
+                    <!-- Grid Numbers -->
+                    <div id="grid-container" class="grid grid-cols-5 gap-2 max-h-[300px] overflow-y-auto p-1">
+                        <!-- Numbers generated dynamically -->
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                        <div class="flex items-center gap-2 text-slate-600">
+                            <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block"></span> Sudah Dijawab
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-600">
+                            <span class="w-3.5 h-3.5 rounded-md bg-slate-200 inline-block"></span> Belum Dijawab
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-600">
+                            <span class="w-3.5 h-3.5 rounded-md border-2 border-brand-500 bg-white inline-block"></span> Soal Aktif
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button onclick="submitExam()" class="mt-6 w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 hover:scale-[1.02] active:scale-[0.98] transition">
+                        <i class="fa-solid fa-paper-plane mr-2"></i> Selesaikan Ujian
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUESTION CONTAINER -->
+            <div class="lg:col-span-3 order-1 lg:order-2">
+                <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 transition-all duration-300">
+                    <!-- Question Title/Header -->
+                    <div class="flex justify-between items-center pb-4 mb-6 border-b border-slate-100">
+                        <span id="question-badge" class="px-3.5 py-1.5 bg-amber-100 text-amber-800 font-bold rounded-full text-xs uppercase tracking-wide">
+                            Pilihan Ganda - Soal #1
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="prevQuestion()" id="btn-prev" class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button onclick="nextQuestion()" id="btn-next" class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question Body -->
+                    <div id="question-content">
+                        <!-- Content dynamically loaded -->
+                    </div>
+
+                    <!-- Bottom Nav Controls -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center">
+                        <button onclick="prevQuestion()" id="btn-prev-bottom" class="px-5 py-2.5 rounded-2xl border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <button onclick="nextQuestion()" id="btn-next-bottom" class="px-6 py-2.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-md shadow-brand-500/20 transition flex items-center gap-2">
+                            Berikutnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- RESULT MODAL / SUMMARY VIEW -->
+    <div id="result-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto hidden no-print">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative my-8">
+            <button onclick="closeModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 p-2 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center pb-6 border-b border-slate-100">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-tr from-amber-400 to-amber-200 rounded-full text-amber-800 text-4xl mb-4 shadow-lg shadow-amber-300/40">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Hasil Ujian SAS Bahasa Indonesia</h2>
+                <p class="text-sm text-slate-500 mt-1">Selamat! Anda telah menyelesaikan lembar ujian ini.</p>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+                <div class="bg-brand-50 p-4 rounded-2xl border border-brand-100 text-center">
+                    <span class="block text-xs font-bold text-brand-600 uppercase">Nilai Pilihan Ganda</span>
+                    <span id="result-score-pg" class="text-3xl font-extrabold text-brand-600 my-1 block">0/100</span>
+                    <span id="result-correct-pg" class="text-xs text-slate-500">0 dari 20 Soal Benar</span>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100 text-center">
+                    <span class="block text-xs font-bold text-purple-600 uppercase">Status Uraian</span>
+                    <span id="result-essay-status" class="text-2xl font-extrabold text-purple-600 my-1 block">5 Dijawab</span>
+                    <span class="text-xs text-slate-500">Evaluasi Mandiri/Guru</span>
+                </div>
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 text-center">
+                    <span class="block text-xs font-bold text-amber-600 uppercase">Nama Peserta</span>
+                    <span id="result-name-display" class="text-lg font-bold text-slate-700 my-1 block truncate">Siswa</span>
+                    <span id="result-no-display" class="text-xs text-slate-500">No Absen: -</span>
+                </div>
+            </div>
+
+            <!-- Detailed Explanation Accordion -->
+            <div class="mb-6">
+                <h3 class="font-bold text-slate-800 mb-3 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-brand-500"></i> Evaluasi & Kunci Jawaban Lengkap
+                </h3>
+                <div id="eval-list" class="space-y-3 max-h-[350px] overflow-y-auto pr-2">
+                    <!-- Dynamic List -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-100 justify-end">
+                <button onclick="retakeExam()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Ulangi Ujian
+                </button>
+                <button onclick="printResult()" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl text-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Cetak Lembar Hasil
+                </button>
+                <button onclick="closeModal()" class="px-5 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl text-sm transition">
+                    Tutup Ringkasan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL (NO browser confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <i class="fa-solid fa-circle-question text-3xl"></i>
+                <h3 id="confirm-title" class="text-xl font-bold text-slate-800">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-100 transition">
+                    Batal
+                </button>
+                <button id="confirm-ok-btn" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRINT VIEW ONLY -->
+    <div class="print-only p-8 max-w-4xl mx-auto font-sans">
+        <div class="text-center border-b-2 border-black pb-4 mb-6">
+            <h1 class="text-2xl font-bold uppercase">HASIL SUMATIF AKHIR SEMESTER (SAS)</h1>
+            <h2 class="text-lg font-bold">BAHASA INDONESIA KELAS V</h2>
+            <p class="text-sm">Tahun Pelajaran 2023/2024</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mb-6 text-sm border p-4 rounded">
+            <div>
+                <p><strong>Nama Siswa:</strong> <span id="print-name">-</span></p>
+                <p><strong>No. Absen:</strong> <span id="print-no">-</span></p>
+            </div>
+            <div>
+                <p><strong>Nilai Pilihan Ganda:</strong> <span id="print-score">0</span> / 100</p>
+                <p><strong>Tanggal Selesai:</strong> <span id="print-date">-</span></p>
+            </div>
+        </div>
+
+        <h3 class="font-bold border-b pb-1 mb-3">Ringkasan Jawaban Pilihan Ganda</h3>
+        <div id="print-answers-pg" class="grid grid-cols-2 gap-2 text-xs mb-6"></div>
+
+        <h3 class="font-bold border-b pb-1 mb-3">Jawaban Soal Uraian</h3>
+        <div id="print-answers-uraian" class="space-y-4 text-xs"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 no-print">
+        <p>© 2023/2024 SAS Bahasa Indonesia Kelas V • Pembelajaran Interaktif SD</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // QUESTION DATASET
+        const questions = [
+            // PILIHAN GANDA (1 - 20)
+            {
+                id: 1,
+                type: 'pg',
+                question: "Tika gemar mengoleksi perangko.<br>Sinonim kata <b>mengoleksi</b> pada kalimat di atas adalah ...",
+                options: ["Mengumpulkan", "Membeli", "Menjual", "Membuat"],
+                key: 0,
+                explanation: "Mengoleksi artinya mengumpulkan benda-benda sebagai hobi atau kegemaran."
+            },
+            {
+                id: 2,
+                type: 'pg',
+                question: "Dalam mengerjakan soal, kita harus teliti.<br>Antonim kata <b>teliti</b> pada kalimat di atas adalah ...",
+                options: ["Tidak teliti", "Ceroboh", "Hati-hati", "Periksa"],
+                key: 1,
+                explanation: "Lawan kata (antonim) dari teliti (cermat, hati-hati) adalah ceroboh."
+            },
+            {
+                id: 3,
+                type: 'pg',
+                question: "Baim rajin berolahraga sejak kecil. Baim menjadi atlet terbaik.<br>Kata penghubung untuk kalimat di atas agar menjadi kalimat majemuk setara bertingkat/sebab-akibat adalah ...",
+                options: ["Dan", "Sehingga", "Karena", "Ketika"],
+                key: 1,
+                explanation: "Kata 'sehingga' menyatakan hubungan sebab-akibat (Baim rajin berolahraga sehingga menjadi atlet terbaik)."
+            },
+            {
+                id: 4,
+                type: 'pg',
+                question: "SD Pelita Bangsa akan mengadakan pameran pada akhir bulan Desember. Setiap siswa harus berpartisipasi dalam kegiatan tersebut.<br>Makna kata <b>berpartisipasi</b> adalah ...",
+                options: ["Mengawasi jalannya kegiatan", "Merencanakan jadwal kegiatan", "Menilai jalannya kegiatan", "Ikut serta dalam kegiatan"],
+                key: 3,
+                explanation: "Berpartisipasi berarti ikut serta atau mengambil bagian dalam suatu kegiatan."
+            },
+            {
+                id: 5,
+                type: 'pg',
+                question: "<b>Bacalah penggalan cerita berikut!</b><br><i>“Bersama kedua sahabat barunya, Harry mengalami petualangan yang sangat mendebarkan. Mulai dari menghadapi Troll, menyelamatkan naga milik Hagrid, dan petualangan-petualangan tengah malam lainnya. Bertiga mereka menempuh bahaya, melewati anjing raksasa berkepala tiga, tanaman jerat setan, kunci-kunci terbang, troll, logika api, dan cermin Tarsah. Sehingga yang tersisa di akhir hanyalah Harry yang langsung berhadapan dengan Voldemort dan abdi setianya”.</i><br><br>Tokoh utama pada cerita tersebut adalah ...",
+                options: ["Troll", "Hagrid", "Harry", "Voldemort"],
+                key: 2,
+                explanation: "Tokoh utama yang menjadi pusat cerita dan petualangan adalah Harry."
+            },
+            {
+                id: 6,
+                type: 'pg',
+                question: "<b>Bacalah puisi di bawah ini!</b><br><i>Saat dedaunan mulai memanggilmu.<br>Tersenyum manis kala bersentuhan dengan alam.<br>Yang tak akan bosan menyapamu.<br>Awan pun akan menangis merindukan hadirmu.</i><br><br>Majas yang terkandung dalam puisi di atas adalah ...",
+                options: ["Hiperbola", "Personifikasi", "Metafora", "Perbandingan"],
+                key: 1,
+                explanation: "Majas Personifikasi menganggap benda mati (dedaunan, awan) seolah-olah bernyawa dan berperilaku seperti manusia (memanggil, tersenyum, menangis)."
+            },
+            {
+                id: 7,
+                type: 'pg',
+                question: "Ridwan dikenal sebagai <b>kutu buku</b> di kelasnya.<br>Makna kata <b>kutu buku</b> adalah ...",
+                options: ["Gemar membaca", "Juara kelas", "Pendiam", "Paling pandai"],
+                key: 0,
+                explanation: "Kutu buku merupakan ungkapan bagi orang yang sangat suka/gemar membaca buku."
+            },
+            {
+                id: 8,
+                type: 'pg',
+                question: "Seseorang yang memeriksa dan memperbaiki naskah cerita sebelum diterbitkan adalah ...",
+                options: ["Illustrator", "Desain grafis", "Editor", "Penerbit"],
+                key: 2,
+                explanation: "Editor bertugas menyunting, menyelaraskan, dan membenahi tata bahasa serta isi naskah."
+            },
+            {
+                id: 9,
+                type: 'pg',
+                question: "<b>Perhatikan teks petunjuk berikut!</b><br>1) Blender semua bahan hingga halus dengan kecepatan tinggi.<br>2) Gulingkan adonan yang telah berbentuk bola di atas kelapa parut dan gula.<br>3) Gulung adonan menjadi bola kecil.<br>4) Bekukan bola-bola bit dalam freezer selama 1 jam.<br>5) Camilan ini dapat bertahan dalam freezer hingga 6 bulan.<br><br>Urutan kalimat-kalimat di atas agar menjadi teks prosedur yang tepat adalah ...",
+                options: ["1) – 3) – 2) – 4) – 5)", "1) – 4) – 3) – 2) – 5)", "1) – 2) – 4) – 3) – 5)", "3) – 2) – 1) – 4) – 5)"],
+                key: 0,
+                explanation: "Urutan logis: (1) Blender bahan -> (3) Gulung adonan -> (2) Gulingkan di kelapa/gula -> (4) Bekukan 1 jam -> (5) Daya tahan camilan."
+            },
+            {
+                id: 10,
+                type: 'pg',
+                question: "Judul yang paling tepat untuk teks prosedur nomor 9 di atas adalah ...",
+                options: ["Cara menggunakan freezer", "Cara membuat manisan bola bit yang menawan", "Cara membuat klepon bulat", "Cara memarut kelapa"],
+                key: 1,
+                explanation: "Teks prosedur tersebut menjelaskan proses pengolahan bahan bit menjadi bola-bola manis (manisan bola bit)."
+            },
+            {
+                id: 11,
+                type: 'pg',
+                question: "Aku sempat (kira) orang itu adalah penjahat setelah ia (keluar) pistol dari saku celananya.<br>Imbuhan yang tepat untuk kata yang ada dalam tanda kurung adalah ...",
+                options: ["Mengkira, meluar", "Mengira, mengkeluarkan", "Mengira, mengeluarkan", "Mengkira, mengeluarkan"],
+                key: 2,
+                explanation: "Kata dasar 'kira' mendapat imbuhan me- menjadi 'mengira'. Kata dasar 'keluar' mendapat imbuhan me-kan menjadi 'mengeluarkan'."
+            },
+            {
+                id: 12,
+                type: 'pg',
+                question: "<b>Perhatikan penggalan isi surat pribadi berikut!</b><br><i>Aku membaca cerita tentang kamu di surat kabar. Aku sangat mengagumi mainan kardus buatanmu. Ternyata kita sama, kesulitan berbicara dan tidak punya banyak teman. Sayangnya, aku tidak seperti kamu. Aku pemalu. Setelah membaca kisahmu, aku ingin menjadi seperti kamu. Kamu hebat sekali, tetap semangat, meskipun banyak yang menyepelekanmu sebelumnya. Bisakah engkau mengajarkanku cara membuat mainan dari kardus? Aku ingin membuat model gajah dan jerapah...</i><br><br>Kalimat yang paling tepat untuk menutup surat di atas adalah ...",
+                options: [
+                    "Kenalkan, namaku Doni. Aku tinggal di Surabaya. Aku seumuran denganmu.",
+                    "Salam, teman barumu",
+                    "Hai Jefri, apa kabar?",
+                    "Kuharap kamu mau menjadi temanku. Aku tunggu balasan darimu, ya!"
+                ],
+                key: 3,
+                explanation: "Kalimat yang pas untuk penutup surat pribadi yang memohon harapan dan balasan adalah 'Kuharap kamu mau menjadi temanku. Aku tunggu balasan darimu, ya!'."
+            },
+            {
+                id: 13,
+                type: 'pg',
+                question: `<b>Perhatikan gambar langkah-langkah membuat makanan/makaroni berikut!</b>
+                <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 my-4 text-center text-xs font-bold">
+                    <div class="bg-slate-50 border p-2 rounded-xl">
+                        <svg class="w-16 h-16 mx-auto mb-1 text-slate-700" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="12" y="24" width="40" height="28" rx="4" fill="#e2e8f0"/>
+                            <path d="M12 24 C 20 18, 44 18, 52 24" />
+                            <path d="M28 20 C 30 10, 36 10, 38 20" />
+                            <path d="M20 12 C 24 6, 26 6, 28 12" />
+                        </svg>
+                        (1) Mengaduk
+                    </div>
+                    <div class="bg-slate-50 border p-2 rounded-xl">
+                        <svg class="w-16 h-16 mx-auto mb-1 text-blue-500" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 36 L 48 36 L 40 56 L 24 56 Z" fill="#93c5fd"/>
+                            <path d="M12 20 L 32 36" stroke-dasharray="2 2" stroke-width="3"/>
+                        </svg>
+                        (2) Tiriskan
+                    </div>
+                    <div class="bg-slate-50 border p-2 rounded-xl">
+                        <svg class="w-16 h-16 mx-auto mb-1 text-red-500" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="12" y="24" width="40" height="28" rx="4" fill="#fca5a5"/>
+                            <text x="20" y="44" font-size="10" fill="#991b1b" font-weight="bold">100°C</text>
+                        </svg>
+                        (3) Didihkan
+                    </div>
+                    <div class="bg-slate-50 border p-2 rounded-xl">
+                        <svg class="w-16 h-16 mx-auto mb-1 text-amber-500" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                            <ellipse cx="32" cy="40" rx="20" ry="10" fill="#fde047"/>
+                            <path d="M12 40 C 12 52, 52 52, 52 40" />
+                        </svg>
+                        (4) Sajikan
+                    </div>
+                    <div class="bg-slate-50 border p-2 rounded-xl">
+                        <svg class="w-16 h-16 mx-auto mb-1 text-emerald-500" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="12" y="30" width="40" height="24" rx="4" fill="#cbd5e1"/>
+                            <path d="M32 10 L 32 30" stroke-width="4" stroke="#f59e0b"/>
+                        </svg>
+                        (5) Masukkan
+                    </div>
+                </div>
+                Urutan petunjuk kerja yang benar sesuai gambar adalah ...`,
+                options: ["2 – 1 – 3 – 5 – 4", "1 – 3 – 5 – 2 – 4", "2 – 3 – 5 – 1 – 4", "3 – 5 – 2 – 1 – 4"],
+                key: 3,
+                explanation: "Urutan memasak makaroni: (3) Didihkan air 100°C -> (5) Masukkan makaroni -> (2) Tiriskan -> (1) Aduk dengan bumbu -> (4) Sajikan di mangkuk (3 - 5 - 2 - 1 - 4)."
+            },
+            {
+                id: 14,
+                type: 'pg',
+                question: "<i>Namaku Bintang. Dari kecil aku suka menggambar. Dulu saya suka sekali menggambar dasar laut, dilengkapi dengan ikan-ikan, karang, dan penyelam. Semua itu membuatku berkhayal bahwa ada kota di bawah laut dan penduduknya adalah ikan.</i><br><br>Hobi Bintang sesuai kutipan teks di atas adalah ...",
+                options: ["Berenang", "Memelihara ikan", "Menggambar", "Bermain ke pantai"],
+                key: 2,
+                explanation: "Dalam kalimat dinyatakan secara langsung: 'Dari kecil aku suka menggambar.'"
+            },
+            {
+                id: 15,
+                type: 'pg',
+                question: `<b>Perhatikan ilustrasi berikut!</b><br>
+                <div class="my-3 p-4 bg-sky-50 rounded-2xl border border-sky-200 flex items-center gap-4">
+                    <div class="text-4xl text-sky-600"><i class="fa-solid fa-cow"></i></div>
+                    <div class="text-xs text-slate-600">
+                        <b>Situasi:</b> Seorang siswa sedang melakukan wawancara dengan Pak Budi, seorang <b>Peternak Sapi Perah</b> di kandang sapi.
+                    </div>
+                </div>
+                Jika Pak Budi adalah narasumber peternak sapi perah, pertanyaan yang <b>TIDAK SESUAI</b> untuk dibahas dalam wawancara adalah ...`,
+                options: [
+                    "“Sejak tahun berapa bapak memulai usaha ini?”",
+                    "“Berapa liter hasil susu dari sapi yang ada di peternakan ini?”",
+                    "“Kapan bapak membersihkan rumah?”",
+                    "“Berapa ekor sapi yang ada di kandang ini, Pak?”"
+                ],
+                key: 2,
+                explanation: "Pertanyaan mengenai kapan membersihkan rumah pribadi tidak relevan dengan topik wawancara seputar usaha peternakan sapi perah."
+            },
+            {
+                id: 16,
+                type: 'pg',
+                question: "Pewawancara: <i>Sejak ... Bapak memulai usaha ini?</i><br>Kata tanya yang tepat untuk melengkapi kalimat di atas adalah ...",
+                options: ["Dimana", "Kapan", "Bagaimana", "Mengapa"],
+                key: 1,
+                explanation: "Kata tanya 'kapan' digunakan untuk menanyakan rentang waktu atau awal mula suatu kejadian/usaha."
+            },
+            {
+                id: 17,
+                type: 'pg',
+                question: "<i>Menulis adalah salah satu hobi yang bisa menghasilkan uang. Ada banyak kegiatan menulis yang memiliki harga jual tinggi, mulai dari menulis karya sastra untuk dibukukan hingga menulis konten tertentu di internet. Pendapatan yang diperoleh bahkan bisa melebihi penghasilan karyawan.</i><br><br>Ide pokok yang menjadi inti dari paragraf di atas adalah ...",
+                options: [
+                    "Menulis merupakan hobi yang menghasilkan uang.",
+                    "Banyak kegiatan menulis yang bisa menghasilkan uang.",
+                    "Menulis karya sastra bisa menghasilkan setelah dibukukan.",
+                    "Penghasilan penulis melebihi karyawan."
+                ],
+                key: 0,
+                explanation: "Kalimat utama terletak di awal paragraf (deduktif): Menulis adalah salah satu hobi yang bisa menghasilkan uang."
+            },
+            {
+                id: 18,
+                type: 'pg',
+                question: "<i>Diana adalah anak orang kaya. Ia rajin ibadah dan pandai. Tak heran kalau dia selalu menjadi juara kelas. Namun demikian dia tidak pernah pilih-pilih teman dan tidak sombong. Temannya sangat menyayanginya.</i><br><br>Ungkapan yang tepat untuk menggambarkan sikap Diana adalah ...",
+                options: ["Memikat hati", "Rendah hati", "Ringan tangan", "Berbesar hati"],
+                key: 1,
+                explanation: "Rendah hati berarti tidak sombong dan tidak menonjolkan diri."
+            },
+            {
+                id: 19,
+                type: 'pg',
+                question: "Tahun ini Bu Dewi <b>kejatuhan bulan</b> karena usahanya berjalan sangat lancar.<br>Makna ungkapan <b>kejatuhan bulan</b> adalah ...",
+                options: ["Beruntung besar", "Terkenal", "Laris", "Pantang menyerah"],
+                key: 0,
+                explanation: "Ungkapan 'kejatuhan bulan' memiliki arti mendapat keberuntungan atau rezeki yang sangat besar."
+            },
+            {
+                id: 20,
+                type: 'pg',
+                question: "<b>Pak Fahri:</b> <i>“Untuk memelihara kelinci, kita perlu menyiapkan makanan, kandang, dan kotak kotoran. Selain itu, sebaiknya kita memelihara lebih dari satu kelinci.”</i><br><br>Pertanyaan wawancara yang paling tepat untuk jawaban Pak Fahri di atas adalah ...",
+                options: [
+                    "Apa saja yang harus diperhatikan saat menyiapkan kandang kelinci?",
+                    "Kalau hanya memelihara satu ekor kelinci apa dampaknya?",
+                    "Apa saja yang harus dipersiapkan untuk memelihara kelinci, Pak?",
+                    "Berapa kali sehari harus memberinya makan?"
+                ],
+                key: 2,
+                explanation: "Jawaban Pak Fahri menyebutkan hal-hal yang perlu disiapkan (makanan, kandang, tempat kotoran), sehingga pertanyaan yang cocok adalah 'Apa saja yang harus dipersiapkan...'"
+            },
+
+            // URAIAN (21 - 25)
+            {
+                id: 21,
+                type: 'uraian',
+                question: `<b>SOAL URAIAN 1: Majas dalam Cerita</b><br>
+                Bacalah penggalan cerita di bawah ini!<br>
+                <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200 text-sm my-3 italic leading-relaxed">
+                    "Di suatu desa, tinggalah wanita cantik jelita. Namanya Yasmin. Wajahnya bersinar bagaikan rembulan. Namun dia tinggal dengan ibu tiri dan adiknya yang sedang sakit. Setiap hari ibunya selalu berkata 'Yasmin cuci piring!! Yasmin bersihkan dapur!! Yasmin... Yasmin!!' suaranya menggelegar membelah angkasa...<br><br>
+                    Suatu hari datang pangeran... adiknya yaitu seorang teratai kerajaan... Ibu tirinya berkata 'pergi sana, mau muntah aku melihatmu makan di rumahku'... Kabar tentang kejamnya ibu tiri Yasmin sudah terbang ke seluruh negeri... si jago merah pun melalap rumah itu dengan cepat."
+                </div>
+                <b>Tugas:</b> Temukan dan tuliskan kalimat yang mengandung majas (Hiperbola, Metafora, Personifikasi) dari cerita di atas beserta jenisnya!`,
+                keyAnswer: `<b>Kunci Jawaban Referensi:</b><br>
+                1. <b>Hiperbola:</b> <i>"suaranya menggelegar membelah angkasa"</i><br>
+                2. <b>Metafora:</b> <i>"si jago merah pun melalap rumah"</i> atau <i>"teratai kerajaan"</i><br>
+                3. <b>Personifikasi:</b> <i>"kabar tentang kejamnya ibu tiri Yasmin sudah terbang ke seluruh negeri"</i>`,
+                placeholder: "Tuliskan jawaban Anda di sini (Sebutkan contoh kalimat dan jenis majasnya)..."
+            },
+            {
+                id: 22,
+                type: 'uraian',
+                question: `<b>SOAL URAIAN 2: Imbuhan / Akhiran Teks Prosedur</b><br>
+                Berikanlah akhiran (-lah / -kan) yang tepat untuk kata dalam tanda kurung pada kalimat petunjuk pembuatan Nata De Coco berikut:<br>
+                <ol class="list-decimal list-inside space-y-1.5 mt-2 font-medium">
+                    <li>(Saring) air kelapa menggunakan saringan yang halus.</li>
+                    <li>(Panas) air kelapa tadi selama kurang lebih 30 menit.</li>
+                    <li>Selama proses pemanasan berlangsung, (masuk) bahan tambahan lainnya.</li>
+                    <li>Sebelum pemanasan selesai, silahkan (tambah) asam cuka hingga mencapai pH tertentu.</li>
+                    <li>(Henti) pemanasan jika sudah mencapai pH.</li>
+                </ol>`,
+                keyAnswer: `<b>Kunci Jawaban Referensi:</b><br>
+                1) <b>Saringlah</b><br>
+                2) <b>Panaskan</b><br>
+                3) <b>Masukkan</b><br>
+                4) <b>Tambahkan</b><br>
+                5) <b>Hentikan</b>`,
+                placeholder: "Tuliskan jawaban nomor 1 sampai 5..."
+            },
+            {
+                id: 23,
+                type: 'uraian',
+                question: `<b>SOAL URAIAN 3: Daftar Pertanyaan Wawancara</b><br>
+                Buatlah daftar pertanyaan wawancara (minimal 3-4 pertanyaan) jika kamu seorang pewawancara dan narasumber kamu adalah seorang <b>Pedagang Jus Buah</b>!`,
+                keyAnswer: `<b>Kunci Jawaban Referensi (Contoh):</b><br>
+                - Sejak kapan Kakak/Bapak mulai berjualan jus buah ini?<br>
+                - Mengapa memilih usaha menjual jus buah?<br>
+                - Buah apa saja yang paling disukai pembeli?<br>
+                - Berapa harga per cup jus buah ini?<br>
+                - Berapa porsi/kg buah yang laku dalam sehari?`,
+                placeholder: "Tuliskan pertanyaan-pertanyaan wawancara di sini..."
+            },
+            {
+                id: 24,
+                type: 'uraian',
+                question: `<b>SOAL URAIAN 4: Karangan Singkat Tentang Hobi</b><br>
+                Ceritakan tentang hobi kalian! Lengkapilah titik-titik panduan berikut dalam bentuk paragraf cerita:<br>
+                <div class="bg-slate-100 p-3 rounded-xl text-xs space-y-1 my-2">
+                    <p>• Hobiku adalah ...</p>
+                    <p>• Aku suka (hobi) karena ...</p>
+                    <p>• Tokoh yang menginspirasiku untuk melakukan hobi ini adalah ...</p>
+                    <p>• Biasanya, aku melakukan hobi ini pada saat ...</p>
+                    <p>• Manfaat dari aku menekuni hobi ini adalah ...</p>
+                </div>`,
+                keyAnswer: `<b>Panduan Penilaian Uraian:</b><br>
+                Jawaban berupa cerita kreatif siswa yang mencakup kelengkapan 5 poin panduan di atas dengan struktur kalimat Bahasa Indonesia yang baik dan benar.`,
+                placeholder: "Tuliskan cerita hobimu secara lengkap berdasarkan panduan di atas..."
+            },
+            {
+                id: 25,
+                type: 'uraian',
+                question: `<b>SOAL URAIAN 5: Melengkapi Percakapan Wawancara (Pedagang Sate)</b><br>
+                Lengkapi bagian dialog pewawancara yang kosong (...) dengan kalimat tanya yang tepat sesuai jawaban narasumber!<br><br>
+                <b>Pewawancara:</b> (1) .................... ?<br>
+                <b>Narasumber:</b> Sebenarnya sih jam 4, tapi setengah jam dipakai persiapan gerobak dulu lumayan lama, mulai melayani pelanggan sekitar setengah lima.<br>
+                <b>Pewawancara:</b> Dari jam 4 sampai jam berapa biasanya Bapak berjualan di sini?<br>
+                <b>Narasumber:</b> Tergantung ramai atau tidaknya. Kalau sepi jam 9 sudah tutup. Biasanya kalau malam minggu sampai jam 11 malam.<br>
+                <b>Pewawancara:</b> (2) .................... ?<br>
+                <b>Narasumber:</b> Satunya Rp 1.500.<br>
+                <b>Pewawancara:</b> (3) .................... ?<br>
+                <b>Narasumber:</b> Biasanya habis 250 sampai 300 tusuk per hari.`,
+                keyAnswer: `<b>Kunci Jawaban Referensi:</b><br>
+                1) <i>"Pada jam berapa Bapak mulai berjualan sate ini, Pak?"</i><br>
+                2) <i>"Berapa harga per tusuk sate ini, Pak?"</i><br>
+                3) <i>"Usually/Biasanya dalam satu hari habis berapa tusuk sate, Pak?"</i>`,
+                placeholder: "Tuliskan kalimat tanya untuk nomor (1), (2), dan (3)..."
+            }
+        ];
+
+        // STATE MANAGEMENT
+        let currentQuestionIndex = 0;
+        let userAnswers = {}; // Stores questionId -> answer index/text
+        let timerSeconds = 90 * 60; // 90 minutes
+        let timerInterval = null;
+        let isTimerPaused = false;
+        let isExamSubmitted = false;
+
+        // INITIALIZATION ON LOAD
+        window.onload = function() {
+            const dateInput = document.getElementById('student-date');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+            renderGridNav();
+            loadQuestion(0);
+            startTimer();
+        };
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // RENDER GRID NAVIGATION
+        function renderGridNav() {
+            const gridContainer = document.getElementById('grid-container');
+            gridContainer.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `nav-btn-${idx}`;
+                btn.onclick = () => jumpToQuestion(idx);
+                btn.className = `w-10 h-10 rounded-xl font-bold text-sm flex items-center justify-center transition border ${getNavBtnClass(idx)}`;
+                btn.innerText = idx + 1;
+                gridContainer.appendChild(btn);
+            });
+
+            updateAnsweredCount();
+        }
+
+        function getNavBtnClass(idx) {
+            const isAnswered = userAnswers[questions[idx].id] !== undefined && userAnswers[questions[idx].id] !== '';
+            const isActive = idx === currentQuestionIndex;
+
+            if (isActive) {
+                return 'border-2 border-brand-600 bg-brand-500 text-white shadow-md scale-105';
+            } else if (isAnswered) {
+                return 'bg-emerald-500 text-white border-emerald-600';
+            } else {
+                return 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200';
+            }
+        }
+
+        function updateGridNav() {
+            questions.forEach((q, idx) => {
+                const btn = document.getElementById(`nav-btn-${idx}`);
+                if (btn) {
+                    btn.className = `w-10 h-10 rounded-xl font-bold text-sm flex items-center justify-center transition ${getNavBtnClass(idx)}`;
+                }
+            });
+            updateAnsweredCount();
+        }
+
+        function updateAnsweredCount() {
+            const count = Object.keys(userAnswers).filter(k => userAnswers[k] !== undefined && userAnswers[k] !== '').length;
+            document.getElementById('answered-count').innerText = `${count} / 25`;
+        }
+
+        function switchTab(type) {
+            const pgTab = document.getElementById('tab-pg');
+            const uraianTab = document.getElementById('tab-uraian');
+
+            if (type === 'pg') {
+                pgTab.className = "flex-1 py-1.5 text-xs font-bold rounded-xl transition bg-brand-500 text-white shadow-sm";
+                uraianTab.className = "flex-1 py-1.5 text-xs font-bold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+                jumpToQuestion(0);
+            } else {
+                uraianTab.className = "flex-1 py-1.5 text-xs font-bold rounded-xl transition bg-brand-500 text-white shadow-sm";
+                pgTab.className = "flex-1 py-1.5 text-xs font-bold rounded-xl transition bg-slate-100 text-slate-600 hover:bg-slate-200";
+                jumpToQuestion(20); // First essay
+            }
+        }
+
+        // QUESTION DISPLAY LOGIC
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            const q = questions[index];
+            const container = document.getElementById('question-content');
+            const badge = document.getElementById('question-badge');
+
+            // Badge text & styling
+            if (q.type === 'pg') {
+                badge.className = "px-3.5 py-1.5 bg-brand-100 text-brand-700 font-bold rounded-full text-xs uppercase tracking-wide";
+                badge.innerText = `Pilihan Ganda - Soal #${q.id}`;
+            } else {
+                badge.className = "px-3.5 py-1.5 bg-purple-100 text-purple-700 font-bold rounded-full text-xs uppercase tracking-wide";
+                badge.innerText = `Uraian - Soal #${q.id}`;
+            }
+
+            // Prev/Next buttons disable state
+            document.getElementById('btn-prev').disabled = index === 0;
+            document.getElementById('btn-prev-bottom').disabled = index === 0;
+            document.getElementById('btn-next').disabled = index === questions.length - 1;
+            document.getElementById('btn-next-bottom').disabled = index === questions.length - 1;
+
+            let html = `
+                <div class="text-base sm:text-lg text-slate-800 leading-relaxed font-semibold mb-6">
+                    ${q.question}
+                </div>
+            `;
+
+            if (q.type === 'pg') {
+                html += `<div class="space-y-3">`;
+                const labels = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, oIdx) => {
+                    const isChecked = userAnswers[q.id] === oIdx;
+                    html += `
+                        <label onclick="selectOption(${q.id}, ${oIdx})" class="flex items-start p-4 rounded-2xl border-2 cursor-pointer transition-all ${isChecked ? 'border-brand-500 bg-brand-50/80 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                            <input type="radio" name="option-${q.id}" class="hidden" ${isChecked ? 'checked' : ''}>
+                            <span class="w-8 h-8 rounded-xl font-bold flex items-center justify-center mr-3 text-sm ${isChecked ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                                ${labels[oIdx]}
+                            </span>
+                            <span class="text-slate-700 font-medium pt-1 text-sm sm:text-base">${opt}</span>
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+            } else {
+                // Uraian Textarea (Strictly NO answer keys or reference answers during exam)
+                const val = userAnswers[q.id] || '';
+                html += `
+                    <div class="mt-4">
+                        <textarea id="essay-input-${q.id}" oninput="saveEssay(${q.id}, this.value)" rows="5" placeholder="${q.placeholder}" class="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none text-slate-800 font-medium text-sm leading-relaxed">${val}</textarea>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            updateGridNav();
+        }
+
+        function selectOption(qId, optionIdx) {
+            if (isExamSubmitted) return;
+            userAnswers[qId] = optionIdx;
+            loadQuestion(currentQuestionIndex);
+        }
+
+        function saveEssay(qId, val) {
+            if (isExamSubmitted) return;
+            userAnswers[qId] = val;
+            updateGridNav();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            loadQuestion(idx);
+        }
+
+        // TIMER FUNCTIONS
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isTimerPaused && !isExamSubmitted && timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else if (!isExamSubmitted && timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    finalizeExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('timer-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function toggleTimer() {
+            if (isExamSubmitted) return;
+            const btn = document.getElementById('btn-pause');
+            isTimerPaused = !isTimerPaused;
+            if (isTimerPaused) {
+                btn.innerHTML = `<i class="fa-solid fa-play text-emerald-600"></i>`;
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i>`;
+            }
+        }
+
+        function resetTimer() {
+            openConfirmModal(
+                "Reset Waktu Ujian",
+                "Apakah Anda yakin ingin mengulang waktu timer kembali ke 90 menit?",
+                () => {
+                    timerSeconds = 90 * 60;
+                    isTimerPaused = false;
+                    document.getElementById('btn-pause').innerHTML = `<i class="fa-solid fa-pause"></i>`;
+                    updateTimerDisplay();
+                }
+            );
+        }
+
+        function submitExam() {
+            const answeredCount = Object.keys(userAnswers).filter(k => userAnswers[k] !== undefined && userAnswers[k] !== '').length;
+            openConfirmModal(
+                "Selesaikan Ujian?",
+                `Anda telah menjawab ${answeredCount} dari ${questions.length} soal. Setelah dikonfirmasi, ujian akan dikunci dan kunci jawaban serta pembahasan akan ditampilkan.`,
+                () => {
+                    finalizeExam();
+                }
+            );
+        }
+
+        // EXAM SUBMISSION & EVALUATION (REVEALS KEYS ONLY AFTER CONFIRMATION)
+        function finalizeExam() {
+            isExamSubmitted = true;
+            isTimerPaused = true;
+            clearInterval(timerInterval);
+
+            const sName = document.getElementById('student-name').value.trim() || 'Siswa Tanpa Nama';
+            const sNo = document.getElementById('student-no').value.trim() || '-';
+            const sDateRaw = document.getElementById('student-date').value;
+
+            // Calculate PG Score
+            let correctPG = 0;
+            const totalPG = 20;
+
+            questions.filter(q => q.type === 'pg').forEach(q => {
+                if (userAnswers[q.id] === q.key) {
+                    correctPG++;
+                }
+            });
+
+            const scorePG = Math.round((correctPG / totalPG) * 100);
+
+            // Populate Modal Results
+            document.getElementById('result-name-display').innerText = sName;
+            document.getElementById('result-no-display').innerText = `No. Absen: ${sNo}`;
+            document.getElementById('result-score-pg').innerText = `${scorePG}/100`;
+            document.getElementById('result-correct-pg').innerText = `${correctPG} dari 20 Soal Benar`;
+
+            // Count essay responses
+            const answeredEssay = questions.filter(q => q.type === 'uraian' && userAnswers[q.id] && userAnswers[q.id].trim() !== '').length;
+            document.getElementById('result-essay-status').innerText = `${answeredEssay}/5 Dijawab`;
+
+            // Generate Evaluation List (Shown ONLY after exam submission)
+            const evalList = document.getElementById('eval-list');
+            evalList.innerHTML = '';
+
+            questions.forEach(q => {
+                const item = document.createElement('div');
+                item.className = "p-3 rounded-2xl border text-xs leading-relaxed space-y-1";
+
+                if (q.type === 'pg') {
+                    const isCorrect = userAnswers[q.id] === q.key;
+                    const userOptLabel = userAnswers[q.id] !== undefined ? ['A', 'B', 'C', 'D'][userAnswers[q.id]] : 'Belum Dijawab';
+                    const keyOptLabel = ['A', 'B', 'C', 'D'][q.key];
+
+                    item.className += isCorrect ? " bg-emerald-50/60 border-emerald-200" : " bg-rose-50/60 border-rose-200";
+
+                    item.innerHTML = `
+                        <div class="flex justify-between font-bold">
+                            <span>Soal #${q.id} (Pilihan Ganda)</span>
+                            <span class="${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${isCorrect ? '✓ Benar' : '✗ Salah'}</span>
+                        </div>
+                        <p class="text-slate-700">${q.question.replace(/<[^>]*>?/gm, ' ').substring(0, 90)}...</p>
+                        <div class="text-slate-600">Jawaban Anda: <b>${userOptLabel}</b> | Kunci: <b>${keyOptLabel}</b></div>
+                        <div class="text-slate-600 mt-1"><b>Pembahasan:</b> ${q.explanation}</div>
+                    `;
+                } else {
+                    const hasAns = userAnswers[q.id] && userAnswers[q.id].trim() !== '';
+                    item.className += " bg-purple-50/60 border-purple-200";
+
+                    item.innerHTML = `
+                        <div class="flex justify-between font-bold text-purple-900">
+                            <span>Soal #${q.id} (Uraian)</span>
+                            <span>${hasAns ? 'Terjawab' : 'Kosong'}</span>
+                        </div>
+                        <div class="text-slate-700"><b>Jawaban Anda:</b> ${hasAns ? userAnswers[q.id] : '<i>Belum dijawab</i>'}</div>
+                        <div class="text-slate-700 mt-1">${q.keyAnswer}</div>
+                    `;
+                }
+
+                evalList.appendChild(item);
+            });
+
+            // Populate Print View
+            const formattedDate = sDateRaw
+                ? new Date(sDateRaw + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+                : new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            document.getElementById('print-name').innerText = sName;
+            document.getElementById('print-no').innerText = sNo;
+            document.getElementById('print-score').innerText = scorePG;
+            document.getElementById('print-date').innerText = formattedDate;
+
+            const printPg = document.getElementById('print-answers-pg');
+            printPg.innerHTML = '';
+            questions.filter(q => q.type === 'pg').forEach(q => {
+                const userOpt = userAnswers[q.id] !== undefined ? ['A', 'B', 'C', 'D'][userAnswers[q.id]] : '-';
+                const keyOpt = ['A', 'B', 'C', 'D'][q.key];
+                printPg.innerHTML += `
+                    <div class="p-1 border-b flex justify-between">
+                        <span><strong>#${q.id}:</strong> Anda: ${userOpt} (Kunci: ${keyOpt})</span>
+                        <span>${userAnswers[q.id] === q.key ? '✓' : '✗'}</span>
+                    </div>
+                `;
+            });
+
+            const printUraian = document.getElementById('print-answers-uraian');
+            printUraian.innerHTML = '';
+            questions.filter(q => q.type === 'uraian').forEach(q => {
+                printUraian.innerHTML += `
+                    <div class="border p-2 rounded">
+                        <p><strong>Soal #${q.id}:</strong></p>
+                        <p class="mb-1"><strong>Jawaban Siswa:</strong> ${userAnswers[q.id] || '-'}</p>
+                        <p class="text-slate-600"><strong>Acuan Kunci:</strong> ${q.keyAnswer.replace(/<[^>]*>?/gm, ' ')}</p>
+                    </div>
+                `;
+            });
+
+            // Open Modal
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function retakeExam() {
+            closeModal();
+            userAnswers = {};
+            isExamSubmitted = false;
+            isTimerPaused = false;
+            timerSeconds = 90 * 60;
+            document.getElementById('btn-pause').innerHTML = `<i class="fa-solid fa-pause"></i>`;
+            updateTimerDisplay();
+            renderGridNav();
+            loadQuestion(0);
+            startTimer();
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        function printResult() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
